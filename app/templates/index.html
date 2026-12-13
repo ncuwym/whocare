@@ -5,17 +5,27 @@
 {% if courses %}
   <ul class="card-list">
     {% for course in courses %}
-      <li><a href="/courses/{{ course.code }}">{{ course.name }}</a></li>
+      <li>
+        <a class="card-title" href="/courses/{{ course.code }}">{{ course.name }}</a>
+        {% if course.desc %}<p class="muted">{{ course.desc }}</p>{% endif %}
+      </li>
     {% endfor %}
   </ul>
 {% else %}
-  <p>课程内容加载尚未实现（FR-01）。</p>
+  <p class="muted">暂无课程内容。</p>
 {% endif %}
 
 <h2>最近更新</h2>
 {% if recent %}
-  <ul>{% for item in recent %}<li>{{ item.title }}</li>{% endfor %}</ul>
+  <ul class="recent-list">
+    {% for lesson in recent %}
+      <li>
+        <a href="/learn/{{ lesson.course_code }}/{{ lesson.chapter_slug }}/{{ lesson.link_slug }}">{{ lesson.title }}</a>
+        {% if lesson.updated %}<time class="muted">{{ lesson.updated }}</time>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
 {% else %}
-  <p>最近更新列表尚未实现（FR-08）。</p>
+  <p class="muted">暂无更新记录。</p>
 {% endif %}
 {% endblock %}
