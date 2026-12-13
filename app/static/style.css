@@ -50,3 +50,40 @@ body {
 
 input, textarea, button { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; }
 label { display: block; margin-bottom: 12px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+.card-title { font-weight: 600; font-size: 16px; }
+
+.nav-tree { font-size: 14px; }
+.nav-section { margin-bottom: 16px; }
+.nav-course { display: block; font-weight: 600; color: var(--fg); text-decoration: none; padding: 4px 0; }
+.nav-list { list-style: none; margin: 4px 0 0; padding-left: 12px; }
+.nav-list--lessons { padding-left: 12px; }
+.nav-list a { display: block; color: var(--muted); text-decoration: none; padding: 2px 0; }
+.nav-list a:hover, .nav-list a:focus { color: var(--accent); }
+.nav-section.is-active > .nav-course,
+.nav-chapter.is-active > a,
+.nav-lesson.is-active > a { color: var(--accent); font-weight: 600; }
+
+.chapter-card { border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+.chapter-card h2 { margin: 0 0 8px; font-size: 16px; }
+.chapter-card h2 a { color: var(--fg); text-decoration: none; }
+.lesson-list { list-style: none; margin: 0; padding: 0; }
+.lesson-list li { padding: 3px 0; }
+.lesson-list a { color: var(--accent); text-decoration: none; }
+.lesson-list--page li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.lesson-list--page a { font-size: 16px; font-weight: 600; }
+.recent-list { list-style: none; margin: 0; padding: 0; }
+.recent-list li { display: flex; gap: 12px; padding: 4px 0; }
+
+.article-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.tag { background: #f2f5fa; border-radius: 10px; padding: 1px 8px; }
+.summary { color: var(--muted); }
+.article-layout { display: flex; gap: 32px; align-items: flex-start; }
+.article-content { flex: 1; min-width: 0; }
+.toc { width: 200px; flex: 0 0 200px; border-left: 1px solid var(--border); padding-left: 16px; font-size: 13px; }
+.toc h2 { font-size: 14px; margin: 0 0 8px; }
+.toc ul { list-style: none; padding-left: 12px; }
+.toc > ul { padding-left: 0; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); }

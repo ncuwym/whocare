@@ -14,7 +14,29 @@
   <div class="layout">
     <aside class="sidebar">
       {% block sidebar %}
-      <nav id="nav-tree">导航树占位（FR-02）</nav>
+      <nav id="nav-tree" class="nav-tree" aria-label="三级导航">
+        {% for course in courses %}
+        <section class="nav-section {% if active_course == course.code %}is-active{% endif %}">
+          <a class="nav-course" href="/courses/{{ course.code }}">{{ course.name }}</a>
+          <ul class="nav-list">
+            {% for chapter in course.chapters %}
+            <li class="nav-chapter {% if active_chapter == chapter.slug %}is-active{% endif %}">
+              <a href="/courses/{{ course.code }}/{{ chapter.slug }}">{{ chapter.name }}</a>
+              <ul class="nav-list nav-list--lessons">
+                {% for lesson in chapter.lessons %}
+                <li class="nav-lesson {% if active_lesson == lesson.slug %}is-active{% endif %}">
+                  <a href="/learn/{{ course.code }}/{{ chapter.slug }}/{{ lesson.link_slug }}">{{ lesson.title }}</a>
+                </li>
+                {% endfor %}
+              </ul>
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% else %}
+        <p class="muted">暂无课程内容</p>
+        {% endfor %}
+      </nav>
       {% endblock %}
     </aside>
     <main class="main">

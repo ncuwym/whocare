@@ -1,8 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ course.name }} - whocare{% endblock %}
 {% block content %}
+<nav class="breadcrumb"><a href="/">首页</a> / {{ course.name }}</nav>
 <h1>{{ course.name }}</h1>
-<p>{{ course.desc }}</p>
-<!-- FR-03：章节 + 知识点列表，待 ContentStore 接入 -->
-<p>章节列表待实现（FR-03）。</p>
+{% if course.desc %}<p class="muted">{{ course.desc }}</p>{% endif %}
+
+{% if course.chapters %}
+  {% for chapter in course.chapters %}
+  <section class="chapter-card">
+    <h2><a href="/courses/{{ course.code }}/{{ chapter.slug }}">{{ chapter.name }}</a></h2>
+    <ul class="lesson-list">
+      {% for lesson in chapter.lessons %}
+      <li><a href="/learn/{{ course.code }}/{{ chapter.slug }}/{{ lesson.link_slug }}">{{ lesson.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+{% else %}
+  <p class="muted">本课程暂无公开章节。</p>
+{% endif %}
 {% endblock %}
