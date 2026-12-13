@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}首页 - whocare{% endblock %}
+{% block content %}
+<h1>课程</h1>
+{% if courses %}
+  <ul class="card-list">
+    {% for course in courses %}
+      <li><a href="/courses/{{ course.code }}">{{ course.name }}</a></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>课程内容加载尚未实现（FR-01）。</p>
+{% endif %}
+
+<h2>最近更新</h2>
+{% if recent %}
+  <ul>{% for item in recent %}<li>{{ item.title }}</li>{% endfor %}</ul>
+{% else %}
+  <p>最近更新列表尚未实现（FR-08）。</p>
+{% endif %}
+{% endblock %}

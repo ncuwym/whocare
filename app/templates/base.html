@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}whocare{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">whocare</a>
+    <span class="tagline">运维知识学习站</span>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      {% block sidebar %}
+      <nav id="nav-tree">导航树占位（FR-02）</nav>
+      {% endblock %}
+    </aside>
+    <main class="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

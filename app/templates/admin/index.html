@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}管理首页 - whocare{% endblock %}
+{% block sidebar %}<nav>管理后台</nav>{% endblock %}
+{% block content %}
+<h1>管理首页</h1>
+<!-- FR-15：三级目录树 + 来源标识 (Git 上游 / 本地覆盖 / 已隐藏) -->
+<p>三级目录树与来源标识待实现（FR-15）。</p>
+<ul>
+  <li><a href="/admin/course/new">新增课程</a></li>
+  <li>新增章节 / 新增知识点（FR-11~FR-13）</li>
+</ul>
+{% endblock %}

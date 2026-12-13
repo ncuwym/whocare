@@ -1,0 +1,18 @@
+# 占位配置：本地/无域名场景。公网管理入口必须走 HTTPS 或 SSH 隧道。
+:80 {
+  reverse_proxy 127.0.0.1:8000
+  header {
+    X-Content-Type-Options nosniff
+    X-Frame-Options DENY
+  }
+}
+
+# 有域名后启用（Caddy 自动申请证书）：
+# whocare.example.com {
+#   reverse_proxy 127.0.0.1:8000
+#   header {
+#     Strict-Transport-Security "max-age=31536000; includeSubDomains"
+#     X-Content-Type-Options nosniff
+#     X-Frame-Options DENY
+#   }
+# }

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} - whocare{% endblock %}
+{% block content %}
+<nav class="breadcrumb">课程 / 章节 / 知识点（FR-05）</nav>
+<h1>{{ lesson.title }}</h1>
+<article class="article-content">
+  {{ lesson.html | safe }}
+</article>
+<!-- FR-05：目录、上一篇/下一篇待接入 -->
+{% endblock %}

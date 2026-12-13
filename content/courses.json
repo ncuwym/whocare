@@ -1,0 +1,8 @@
+[
+  { "code": "linux", "name": "Linux 运维基础", "order": 1, "desc": "命令行、权限、服务、Shell" },
+  { "code": "docker", "name": "Docker", "order": 2, "desc": "镜像、容器、Dockerfile、Compose" },
+  { "code": "kubernetes", "name": "Kubernetes", "order": 3, "desc": "Pod、Deployment、Service、排障" },
+  { "code": "mysql", "name": "MySQL", "order": 4, "desc": "SQL、索引、备份、主从" },
+  { "code": "java", "name": "Java 应用运维", "order": 5, "desc": "Spring Boot 部署、JVM、日志排障" },
+  { "code": "microservices", "name": "微服务架构", "order": 6, "desc": "Nacos、Gateway、Sentinel、链路追踪" }
+]
