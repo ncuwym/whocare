@@ -3,6 +3,8 @@
 {% block sidebar %}<nav>管理后台</nav>{% endblock %}
 {% block content %}
 <h1>管理首页</h1>
+<!-- FR-22：I3 的所有管理表单必须携带下面的 csrf_token 隐藏域 -->
+<meta name="csrf-token" content="{{ csrf_token }}">
 <!-- FR-15：三级目录树 + 来源标识 (Git 上游 / 本地覆盖 / 已隐藏) -->
 <p>三级目录树与来源标识待实现（FR-15）。</p>
 <ul>

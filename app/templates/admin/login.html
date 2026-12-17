@@ -3,8 +3,8 @@
 {% block sidebar %}<nav>管理后台</nav>{% endblock %}
 {% block content %}
 <h1>管理登录</h1>
-<!-- FR-10 / FR-22：密码表单 + CSRF token，待实现 -->
 <form method="post" action="/api/admin/login">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <label>密码 <input type="password" name="password"></label>
   <button type="submit">登录</button>
 </form>

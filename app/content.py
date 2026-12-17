@@ -13,9 +13,13 @@ import bleach
 import mistune
 from mistune.toc import add_toc_hook, render_toc_ul
 
-COURSE_SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-CHAPTER_SLUG_RE = re.compile(r"^\d{2}-[a-z0-9]+(-[a-z0-9]+)*$")
-LESSON_SLUG_RE = re.compile(r"^\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
+from app.pathutil import (
+    is_safe_relative_parts,
+    is_valid_chapter_slug,
+    is_valid_course_slug,
+    is_valid_lesson_slug,
+    safe_path,
+)
 
 _ALLOWED_TAGS = [
     "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "hr",
@@ -33,27 +37,19 @@ _ALLOWED_ATTRIBUTES = {
 _ALLOWED_PROTOCOLS = ["http", "https", "mailto"]
 
 
-def is_valid_course_slug(value: str) -> bool:
-    """FR-23：校验课程 code 是否为 ASCII slug。"""
-    return bool(COURSE_SLUG_RE.fullmatch(value))
+def sanitize_html(html: str) -> str:
+    """FR-24：按白名单消毒 HTML；这是渲染链路唯一的消毒出口。
 
-
-def is_valid_chapter_slug(value: str) -> bool:
-    """FR-23：校验章节目录名是否为“数字前缀-ASCII slug”。"""
-    return bool(CHAPTER_SLUG_RE.fullmatch(value))
-
-
-def is_valid_lesson_slug(value: str) -> bool:
-    """FR-23：校验知识点文件名是否为“数字前缀-ASCII slug.md”。"""
-    return bool(LESSON_SLUG_RE.fullmatch(value))
-
-
-def is_safe_relative_parts(course: str, chapter: str, lesson: str) -> bool:
-    """FR-23：三段路径组合前必须全部通过 slug 白名单。"""
-    return (
-        is_valid_course_slug(course)
-        and is_valid_chapter_slug(chapter)
-        and is_valid_lesson_slug(lesson)
+    白名单不含 script/iframe/style/svg，属性不含 on*，协议仅 http/https/mailto，
+    保证 <script>、事件属性与 javascript: 链接不会进入最终页面。
+    """
+    return bleach.clean(
+        html,
+        tags=_ALLOWED_TAGS,
+        attributes=_ALLOWED_ATTRIBUTES,
+        protocols=_ALLOWED_PROTOCOLS,
+        strip=True,
+        strip_comments=True,
     )
 
 
@@ -126,14 +122,6 @@ class MarkdownRenderer:
 
     def render(self, markdown: str) -> Tuple[str, str]:
         html, state = self._markdown.parse(markdown or "")
-        clean_html = bleach.clean(
-            html,
-            tags=_ALLOWED_TAGS,
-            attributes=_ALLOWED_ATTRIBUTES,
-            protocols=_ALLOWED_PROTOCOLS,
-            strip=True,
-            strip_comments=True,
-        )
         toc_html = bleach.clean(
             render_toc_ul(state.env.get("toc_items", [])),
             tags=["ul", "li", "a"],
@@ -142,7 +130,7 @@ class MarkdownRenderer:
             strip=True,
             strip_comments=True,
         )
-        return clean_html, toc_html
+        return sanitize_html(html), toc_html
 
 
 @dataclass
@@ -238,19 +226,10 @@ class ContentStore:
             return None
         return data if isinstance(data, (dict, list)) else None
 
-    def _safe_path(self, root: Path, parts: Iterable[str]) -> Optional[Path]:
-        """FR-23：组合后必须仍在 root 内，且不接受符号链接。"""
-        candidate = root.joinpath(*parts)
-        if candidate.is_symlink():
-            return None
-        try:
-            resolved = candidate.resolve()
-            root_resolved = root.resolve()
-        except OSError:
-            return None
-        if root_resolved != resolved and root_resolved not in resolved.parents:
-            return None
-        return candidate
+    @staticmethod
+    def _safe_path(root: Path, parts: Iterable[str]) -> Optional[Path]:
+        """FR-23：复用 app.pathutil 的统一边界校验，与管理写入走同一套规则。"""
+        return safe_path(root, parts)
 
     def _read_json_from(self, root: Path, parts: Iterable[str]) -> Any:
         return self._read_json(self._safe_path(root, parts))

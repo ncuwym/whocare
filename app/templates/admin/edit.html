@@ -3,8 +3,8 @@
 {% block sidebar %}<nav>管理后台</nav>{% endblock %}
 {% block content %}
 <h1>编辑知识点</h1>
-<!-- FR-13 / FR-22：Markdown textarea + CSRF token -->
 <form method="post" action="/api/admin/content">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <label>标题 <input name="title"></label>
   <label>Markdown <textarea name="markdown" rows="20"></textarea></label>
   <button type="submit">保存</button>

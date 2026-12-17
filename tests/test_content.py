@@ -11,6 +11,7 @@ from app.content import (
     Lesson,
     MarkdownRenderer,
     is_safe_relative_parts,
+    sanitize_html,
     is_valid_chapter_slug,
     is_valid_course_slug,
     is_valid_lesson_slug,
@@ -177,3 +178,17 @@ def test_markdown_renderer_sanitizes_html_and_builds_toc() -> None:
     assert 'id="toc_1"' in html
     assert 'href="#toc_1"' in toc
     assert "<table" in html
+
+
+def test_sanitize_html_strips_event_handlers_and_unsafe_protocols() -> None:
+    """FR-24：唯一消毒出口必须剔除脚本、事件属性与 javascript: 链接。"""
+    clean = sanitize_html(
+        '<p onclick="steal()">安全文本</p>'
+        "<script>alert(1)</script>"
+        '<a href="javascript:alert(1)">链接</a>'
+    )
+
+    assert "<script" not in clean
+    assert "onclick" not in clean
+    assert "javascript:" not in clean
+    assert "安全文本" in clean
