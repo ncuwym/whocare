@@ -8,8 +8,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app.admin import router as admin_router
+from app.admin import api_router, router as admin_router
+from app.audit import AuditLogger
 from app.content import ContentStore, is_valid_chapter_slug, is_valid_course_slug
+from app.login_guard import LoginGuard
+from app.pathutil import safe_path
 
 APP_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = APP_DIR.parent
@@ -17,8 +20,12 @@ PROJECT_ROOT = APP_DIR.parent
 app = FastAPI(title="whocare", version="0.1.0")
 app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=APP_DIR / "templates")
+app.state.templates = templates
 app.include_router(admin_router)
+app.include_router(api_router)
 app.state.store = ContentStore(PROJECT_ROOT / "content", PROJECT_ROOT / "content-local")
+app.state.audit = AuditLogger(PROJECT_ROOT / "data" / "admin.log")
+app.state.login_guard = LoginGuard()
 
 
 def _render(request: Request, template: str, **context):
@@ -52,19 +59,9 @@ def _recent_lessons(courses, limit: int = 5):
 
 
 def _safe_image_path(root: Path, parts: list[str]) -> Optional[Path]:
-    if not parts or any(part in ("", ".", "..") for part in parts):
-        return None
-    candidate = root.joinpath(*parts)
-    if candidate.is_symlink():
-        return None
-    try:
-        resolved = candidate.resolve()
-        root_resolved = root.resolve()
-    except OSError:
-        return None
-    if root_resolved != resolved and root_resolved not in resolved.parents:
-        return None
-    return candidate if candidate.is_file() else None
+    """FR-23/FR-06：复用统一路径白名单，与管理写入共用 resolve() 边界。"""
+    candidate = safe_path(root, parts)
+    return candidate if candidate is not None and candidate.is_file() else None
 
 
 @app.get("/health")

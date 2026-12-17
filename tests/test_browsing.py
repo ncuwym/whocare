@@ -111,3 +111,19 @@ def test_image_route_prefers_local_and_rejects_traversal(browsing_client) -> Non
     assert response.status_code == 200
     assert response.text == "local"
     assert client.get("/content/images/%2e%2e/courses.json").status_code == 404
+
+
+def test_rendered_lesson_never_emits_script_or_raw_html_tags(browsing_client) -> None:
+    """FR-24：恶意 Markdown 经完整渲染链路后不得产生可执行标签。"""
+    client, local = browsing_client
+    _write(
+        local / "linux" / "01-setup" / "05-xss.md",
+        "---\ntitle: 消毒测试\norder: 5\n---\n\n"
+        "<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n",
+    )
+
+    response = client.get("/learn/linux/01-setup/05-xss")
+    assert response.status_code == 200
+    article = response.text.split('<article class="article-content">', 1)[1].split("</article>", 1)[0]
+    assert "<script" not in article
+    assert "<img" not in article
